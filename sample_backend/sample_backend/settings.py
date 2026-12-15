@@ -64,12 +64,37 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ] 
 
-# Allow the Vite React app (and local tooling) to call the API during development.
+# Frontend origins that may call the API (desktop localhost + hosted + LAN mobile).
 CORS_ALLOWED_ORIGINS = [
-    'http://localhost:5173',
-    'http://127.0.0.1:5173',
+    origin.strip()
+    for origin in os.getenv(
+        'CORS_ALLOWED_ORIGINS',
+        ','.join([
+            'http://localhost:5173',
+            'http://127.0.0.1:5173',
+            'https://moibook.vercel.app',
+        ]),
+    ).split(',')
+    if origin.strip()
+]
+CORS_ALLOWED_ORIGIN_REGEXES = [
+    r'^https://.*\.vercel\.app$',
+    r'^http://(192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}):5173$',
 ]
 CORS_ALLOW_CREDENTIALS = True
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        'CSRF_TRUSTED_ORIGINS',
+        ','.join([
+            'http://localhost:5173',
+            'http://127.0.0.1:5173',
+            'https://moibook.vercel.app',
+        ]),
+    ).split(',')
+    if origin.strip()
+]
 
 
 ROOT_URLCONF = 'sample_backend.urls'
